@@ -1,0 +1,2 @@
+-- Local test data, loaded by `npm run db:reset`.
+-- Use invented people only. Never put real names, dates or notes here.

@@ -17,7 +17,18 @@ Next.js App Router, TypeScript (strict), Tailwind CSS, Supabase (Postgres, Auth,
 
 ## Commands
 
-Fill these in during M0 and keep them accurate: install, run locally, start and reset the local database, lint, type check, test.
+Node 24 (`.nvmrc`), npm. Docker must be running for the database. Full setup in `README.md`.
+
+- Install: `npm install`
+- Start local database: `npm run db:start` (stop: `npm run db:stop`, status and keys: `npm run db:status`)
+- Reset local database (re-applies migrations and `supabase/seed.sql`): `npm run db:reset`
+- Write `.env.local` from the running database: `npm run --silent db:env > .env.local`
+- Run locally: `npm run dev` (http://localhost:3000)
+- Lint: `npm run lint`
+- Type check: `npm run typecheck` (runs `next typegen` first so route types exist on a fresh clone)
+- Test: `npm test` (Vitest; needs the local database running)
+
+The installed Next.js ships its own docs in `node_modules/next/dist/docs/`. Prefer them over memory, since APIs change between versions.
 
 ## Privacy rules (never break these)
 

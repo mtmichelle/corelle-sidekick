@@ -1,0 +1,100 @@
+# Sidekick
+
+A private web app for two partners: birthdays, holidays, preparation timelines and reminders. See `SPEC.md` for what it does and `CLAUDE.md` for the project rules.
+
+## What you need
+
+- **macOS**
+- **Node.js 24.** If you use [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in this folder; it reads `.nvmrc`.
+- **Docker**, running: [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [OrbStack](https://orbstack.dev/). The local database runs inside it.
+- **Git**
+
+You do not need to install the Supabase CLI separately. It comes with the project's dependencies and runs through `npm run`.
+
+## First-time setup
+
+1. Get the code and install dependencies:
+
+   ```sh
+   git clone <repository-url> sidekick
+   cd sidekick
+   npm install
+   ```
+
+2. Start the local database. The first run downloads several Docker images and can take a few minutes.
+
+   ```sh
+   npm run db:start
+   ```
+
+   When it finishes, it prints the local addresses and keys.
+
+3. Create your local settings file, `.env.local`, from the running database:
+
+   ```sh
+   npm run --silent db:env > .env.local
+   ```
+
+   This writes the two settings listed in `.env.example`, using the names the app expects. It overwrites any existing `.env.local`. To do it by hand instead, copy `.env.example` to `.env.local` and fill in `API_URL` and `PUBLISHABLE_KEY` from `npm run db:status`.
+
+   These local values are the same on every Supabase install and are not real secrets, but `.env.local` is never committed.
+
+4. Check that everything works:
+
+   ```sh
+   npm run lint
+   npm run typecheck
+   npm test
+   ```
+
+   All three should finish without errors. The tests include one that talks to the local database, so it must be running.
+
+5. Start the app:
+
+   ```sh
+   npm run dev
+   ```
+
+   Open <http://localhost:3000>. You should see "Sidekick". If port 3000 is taken, Next.js picks another port and prints it.
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the app locally with live reload |
+| `npm run lint` | Check code style and common mistakes (ESLint) |
+| `npm run typecheck` | Check TypeScript types |
+| `npm test` | Run all tests once (Vitest) |
+| `npm run test:watch` | Re-run tests as files change |
+| `npm run db:start` | Start the local database (Docker must be running) |
+| `npm run db:stop` | Stop the local database. Data is kept. |
+| `npm run db:reset` | Wipe the local database, re-apply migrations and load `supabase/seed.sql` |
+| `npm run db:status` | Show local addresses and keys |
+| `npm run --silent db:env` | Print the app's Supabase settings, ready for `.env.local` |
+| `npm run build` | Make a production build |
+
+Local Supabase Studio (a web view of the database) is at <http://127.0.0.1:54323> while the database is running.
+
+## Project layout
+
+```
+app/              Pages and layouts (Next.js App Router)
+lib/supabase/     Helpers that create Supabase clients for the browser and the server
+supabase/         Local database config, migrations (added from M1) and seed data
+tests/            Tests that need the local database
+```
+
+Unit tests sit next to the code they test, named `*.test.ts`.
+
+## Troubleshooting
+
+- **`Cannot connect to the Docker daemon`**: start Docker Desktop or OrbStack, then run `npm run db:start` again.
+- **A test says it could not reach Supabase**: run `npm run db:start`, and re-create `.env.local` with `npm run --silent db:env > .env.local`.
+- **"Missing Supabase settings"**: `.env.local` is missing or a value is empty. Run step 3 again.
+- **Ports 54321–54324 already in use**: another Supabase project is running. Stop it with `npx supabase stop --project-id <its-id>`, or stop all with `npx supabase stop --all`.
+
+## Rules worth knowing
+
+- Use invented people in seed data, tests and screenshots.
+- Change the database only through migration files in `supabase/migrations/`.
+- Never commit `.env.local` or any key.
