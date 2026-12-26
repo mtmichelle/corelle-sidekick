@@ -1,0 +1,46 @@
+# Sidekick
+
+Private web app for two partners: birthdays, holidays, preparation timelines and reminders. Read `SPEC.md` before planning any feature.
+
+## How to work
+
+- Work on one milestone from `SPEC.md` section 5 at a time. Do not start the next without being asked.
+- Before a milestone, give a short plan and wait for approval.
+- Explain choices in plain language. The owner is learning the codebase.
+- Prefer the simplest thing that works for two people. Ask before adding a service or a significant dependency.
+- Work on a branch, not directly on `main`. Commit or push only when asked.
+- Do not add co-author or "Generated with" lines to commits or pull requests.
+
+## Stack
+
+Next.js App Router, TypeScript (strict), Tailwind CSS, Supabase (Postgres, Auth, RLS), Vercel, web push. Check current official docs for setup and APIs rather than relying on memory.
+
+## Commands
+
+Fill these in during M0 and keep them accurate: install, run locally, start and reset the local database, lint, type check, test.
+
+## Privacy rules (never break these)
+
+- Turn on RLS for every table, in the same migration that creates it.
+- Every table with private data needs tests signed in as both partners, proving what each can and cannot see.
+- The Supabase secret/service-role key is server-only. Code that uses it bypasses RLS, so it must filter by visibility itself and be tested.
+- Never reveal that a private item exists: not in counts, totals, errors, requests or notifications.
+- Notification text must be safe on a lock screen: no gift names or recipients.
+- Do not log personal content.
+
+## Data and secrets
+
+- Never commit secrets. Keep them in `.env.local`, and list the names only in `.env.example`.
+- Use invented people in seed data, tests, screenshots and commit messages.
+- Develop against local Supabase. Do not touch the hosted database without explicit approval.
+- Change the database only through migration files. Never edit a migration that has already been applied to the hosted database.
+
+## Dates
+
+- Birthdays and holidays are date-only values. Do not store them as timestamps or convert them between timezones.
+- Use each user's timezone to decide what "today" is.
+- Task generation and notifications must be safe to run repeatedly.
+
+## Before saying something is done
+
+Run lint, type check and tests, and report the actual results. Say plainly what was not tested.
