@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-// The "+" button on every screen. On a person's page, note and gift idea
-// start with that person already chosen.
+// The "+" button on every screen. On a person's page, task, note and gift
+// idea start with that person already chosen.
 export function QuickAdd() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -13,6 +13,7 @@ export function QuickAdd() {
   const forPerson = personId ? `?contact=${personId}` : "";
 
   const items = [
+    { href: `/tasks/new${forPerson}`, label: "Task" },
     { href: "/people/new", label: "Person" },
     { href: `/notes/new${forPerson}`, label: "Note" },
     { href: `/gifts/new${forPerson}`, label: "Gift idea" },

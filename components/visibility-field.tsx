@@ -14,6 +14,7 @@ export function VisibilityField({
   privateContact,
   itemLabel = "item",
   keep,
+  onChange,
 }: {
   partnerName: string | null;
   defaultValue?: "private" | "shared";
@@ -21,6 +22,8 @@ export function VisibilityField({
   privateContact?: boolean;
   itemLabel?: string;
   keep?: "private" | "shared";
+  // Called when the choice changes (forms that react to it, like "Assigned to").
+  onChange?: (value: "private" | "shared") => void;
 }) {
   if (privateContact) {
     return (
@@ -35,12 +38,13 @@ export function VisibilityField({
 
   if (locked) {
     return (
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm font-medium">Who can see this?</legend>
+      <div className="flex flex-col gap-1">
         <input type="hidden" name="visibility" value="private" />
-        <p className="text-sm">Only me</p>
+        <p className="text-sm">
+          <span className="font-medium">Who can see this:</span> Only me
+        </p>
         <p className="text-xs text-zinc-500">{locked}</p>
-      </fieldset>
+      </div>
     );
   }
 
@@ -51,6 +55,7 @@ export function VisibilityField({
         name="visibility"
         value={value}
         defaultChecked={defaultValue === value}
+        onChange={() => onChange?.(value)}
         required
         className="h-4 w-4"
       />

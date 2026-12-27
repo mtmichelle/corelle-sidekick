@@ -30,8 +30,10 @@ export async function getHouseholdView(): Promise<HouseholdView> {
 
   const mine = profiles?.find((p) => p.id === userId);
   if (!mine || !households?.[0]) {
-    // Signed in, but not set up by the setup script. Don't guess.
-    throw new Error("This account isn't part of a household yet.");
+    // Signed in, but the account has no household: it was never set up, or
+    // (locally) the database was reset after signing in. Don't guess; ask
+    // them to sign in again.
+    redirect("/login?account=missing");
   }
   const other = profiles?.find((p) => p.id !== userId);
 

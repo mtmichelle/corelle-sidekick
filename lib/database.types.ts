@@ -239,14 +239,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assignee_id": string | null,"completed_at": string | null,"contact_id": string | null,"created_at": string,"do_now": boolean,"due_date": string,"edited": boolean,"household_id": string,"id": string,"occasion_id": string | null,"occurrence_id": string | null,"offset_days": number | null,"owner_id": string,"snoozed_until": string | null,"status": Database["public"]['Enums']["task_status"],"template_step_id": string | null,"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
+                    "assignee_id": string | null,"completed_at": string | null,"contact_id": string | null,"created_at": string,"do_now": boolean,"due_date": string,"edited": boolean,"household_id": string,"id": string,"notes": string | null,"occasion_id": string | null,"occurrence_id": string | null,"offset_days": number | null,"owner_id": string,"snoozed_until": string | null,"status": Database["public"]['Enums']["task_status"],"template_step_id": string | null,"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignee_id"?: string | null,"completed_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"do_now"?: boolean,"due_date": string,"edited"?: boolean,"household_id"?: string,"id"?: string,"occasion_id"?: string | null,"occurrence_id"?: string | null,"offset_days"?: number | null,"owner_id"?: string,"snoozed_until"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"template_step_id"?: string | null,"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "assignee_id"?: string | null,"completed_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"do_now"?: boolean,"due_date": string,"edited"?: boolean,"household_id"?: string,"id"?: string,"notes"?: string | null,"occasion_id"?: string | null,"occurrence_id"?: string | null,"offset_days"?: number | null,"owner_id"?: string,"snoozed_until"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"template_step_id"?: string | null,"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "assignee_id"?: string | null,"completed_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"do_now"?: boolean,"due_date"?: string,"edited"?: boolean,"household_id"?: string,"id"?: string,"occasion_id"?: string | null,"occurrence_id"?: string | null,"offset_days"?: number | null,"owner_id"?: string,"snoozed_until"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"template_step_id"?: string | null,"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "assignee_id"?: string | null,"completed_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"do_now"?: boolean,"due_date"?: string,"edited"?: boolean,"household_id"?: string,"id"?: string,"notes"?: string | null,"occasion_id"?: string | null,"occurrence_id"?: string | null,"offset_days"?: number | null,"owner_id"?: string,"snoozed_until"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"template_step_id"?: string | null,"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {
@@ -359,7 +359,7 @@ isOneToOne: false
                            },
 "holiday_dates":
 { Args: { "target_year": number }; Returns: {
-              "celebrate_on": string,"holiday_rule": Database["public"]['Enums']["holiday_rule"],"in_usual_list": boolean,"occasion_id": string,"occurrence_id": string,"set_up": boolean,"suggested_date": string,"title": string
+              "celebrate_on": string,"holiday_rule": Database["public"]['Enums']["holiday_rule"],"in_usual_list": boolean,"occasion_id": string,"occurrence_id": string,"planned_date": string,"set_up": boolean,"suggested_date": string,"title": string
             }[]
                            },
 "set_celebration_day":

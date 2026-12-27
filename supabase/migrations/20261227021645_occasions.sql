@@ -368,6 +368,9 @@ create table public.tasks (
     references auth.users (id) on delete cascade,
   visibility public.visibility not null default 'private',
   title text not null check (char_length(title) between 1 and 200),
+  -- Free text (phone numbers, ideas...). Same visibility as the task. Editing
+  -- it doesn't count as "edited by hand".
+  notes text check (char_length(notes) between 1 and 2000),
   due_date date not null,
   status public.task_status not null default 'todo',
   completed_at timestamptz,
@@ -777,6 +780,7 @@ returns table (
   suggested_date date,
   set_up boolean,
   occurrence_id uuid,
+  planned_date date,
   celebrate_on date
 )
 language sql
@@ -786,7 +790,7 @@ set search_path = ''
 as $$
   select o.id, o.title, o.holiday_rule, o.in_usual_list,
          private.holiday_date(o.holiday_rule, o.rule_month, o.rule_day, o.rule_weekday, o.rule_nth, target_year),
-         occ.id is not null, occ.id, occ.celebrate_on
+         occ.id is not null, occ.id, occ.date, occ.celebrate_on
   from public.occasions o
   left join public.occurrences occ on occ.occasion_id = o.id and occ.cycle = target_year
   where o.kind = 'holiday' and o.deleted_at is null
@@ -1040,6 +1044,36 @@ begin
 end;
 $$;
 
+-- Changing an occasion's visibility or "assigned to" carries over to the
+-- tasks it already created. (Only the owner can change visibility, and the
+-- tasks have the same owner.) Tasks someone reassigned by hand keep theirs.
+create function private.occasions_sync_tasks()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.visibility is distinct from old.visibility then
+    update public.tasks
+    set visibility = new.visibility,
+        assignee_id = case when new.visibility = 'private' then new.owner_id else assignee_id end
+    where occasion_id = new.id;
+  end if;
+  if new.default_assignee_id is distinct from old.default_assignee_id then
+    update public.tasks
+    set assignee_id = new.default_assignee_id
+    where occasion_id = new.id and status = 'todo'
+      and assignee_id is not distinct from old.default_assignee_id;
+  end if;
+  return null;
+end;
+$$;
+
+create trigger occasions_sync_tasks
+after update of visibility, default_assignee_id on public.occasions
+for each row execute function private.occasions_sync_tasks();
+
 -- ===========================================================================
 -- Starter templates and holidays for each household
 -- ===========================================================================
@@ -1153,8 +1187,8 @@ grant insert (occasion_id, template_step_id, enabled, title, offset_days),
 
 -- occurrences and holiday_years: read-only; written by the functions above.
 
-grant insert (title, due_date, assignee_id, visibility, contact_id),
-      update (title, due_date, status, snoozed_until, assignee_id, visibility),
+grant insert (title, notes, due_date, assignee_id, visibility, contact_id),
+      update (title, notes, due_date, status, snoozed_until, assignee_id, visibility, contact_id),
       delete on public.tasks to authenticated;
 
 -- ===========================================================================

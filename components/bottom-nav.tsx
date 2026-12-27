@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/", label: "Home", match: (p: string) => p === "/" },
+  { href: "/occasions", label: "Occasions", match: (p: string) => /^\/(occasions|holidays|templates)/.test(p) },
   { href: "/people", label: "People", match: (p: string) => p.startsWith("/people") },
 ];
 

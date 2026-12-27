@@ -2,14 +2,14 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { requireUserId } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
+import { isUuid } from "@/lib/ids";
 
 // Reads for the People screens. Every query runs as the signed-in user, so
 // RLS decides what comes back; nothing here filters by visibility itself.
 
 export type Visibility = Database["public"]["Enums"]["visibility"];
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const isUuid = (value: string) => UUID.test(value);
+export { isUuid };
 
 export type Household = {
   meId: string;
@@ -112,7 +112,7 @@ export async function getDate(id: string) {
   const { supabase } = await requireUserId();
   const { data } = await supabase
     .from("important_dates")
-    .select("id, contact_id, kind, label, month, day, year")
+    .select("id, contact_id, kind, label, month, day, year, leap_day_rule")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();

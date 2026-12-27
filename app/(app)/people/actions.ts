@@ -73,6 +73,7 @@ function dateFields(formData: FormData) {
     month: integer(formData, "month"),
     day: integer(formData, "day"),
     year: integer(formData, "year"),
+    leap_day_rule: formData.get("leap_day_rule") === "mar1" ? ("mar1" as const) : ("feb28" as const),
   };
 }
 
@@ -105,6 +106,7 @@ export async function addDate(
     month: f.month!,
     day: f.day!,
     year: f.year,
+    leap_day_rule: f.leap_day_rule,
   });
   if (error) return { error: friendlyError(error) };
 
@@ -126,11 +128,14 @@ export async function updateDate(
   const { supabase } = await requireUserId();
   const { data, error } = await supabase
     .from("important_dates")
-    .update({ kind: f.kind!, label: f.label, month: f.month!, day: f.day!, year: f.year })
+    .update({ kind: f.kind!, label: f.label, month: f.month!, day: f.day!, year: f.year, leap_day_rule: f.leap_day_rule })
     .eq("id", id)
     .select("id");
   if (error) return { error: friendlyError(error) };
   if (!data?.length) return { error: friendlyError({ code: "P0002" }) };
+
+  // Plans on this date move to match (unfinished steps only).
+  await supabase.rpc("generate_tasks");
 
   refreshAll();
   redirect(`/people/${contactId}`);

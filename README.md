@@ -90,7 +90,8 @@ Local Supabase Studio (a web view of the database) is at <http://127.0.0.1:54323
 ```
 app/              Pages and layouts (Next.js App Router)
 components/       Shared UI: forms, bottom bar, quick add
-lib/              Helpers: auth.ts (signed-in user), people.ts (People reads), dates.ts, form.ts
+lib/              Helpers: auth.ts (signed-in user), people.ts, tasks.ts and occasions.ts (reads),
+                  task-groups.ts (Home's groups), dates.ts, form.ts
 lib/database.types.ts  Generated from the database by `npm run db:types`; don't edit by hand
 lib/supabase/     Helpers that create Supabase clients for the browser, server and proxy
 proxy.ts          Runs before each request: refreshes the session, sends signed-out visitors to /login
@@ -100,6 +101,8 @@ tests/            Tests that sign in as invented people and check what each can 
 ```
 
 Unit tests sit next to the code they test, named `*.test.ts`.
+
+Task generation (occasions, holidays, steps, "do now") runs inside the database, in `private.generate` in the occasions migration. The app calls `generate_tasks()` when Home opens and after saving plans or dates. It never makes duplicates, so it's safe to run any number of times. Holidays create nothing until their year is set up on the Holidays screen.
 
 ## Troubleshooting
 

@@ -639,6 +639,22 @@ describe("privacy", () => {
     expect(assignees.every((t) => t.assignee_id === w.jordanId && t.visibility === "private")).toBe(true);
   });
 
+  it("making an occasion private, or reassigning it, carries over to its tasks", async () => {
+    const w = await world();
+    const christmas = await holidayId(w.jordan, "Christmas");
+    await w.jordan.rpc("set_up_holiday_year", { target_year: 2027, picks: [{ occasion_id: christmas }] });
+    await generate(w, "2027-10-01");
+
+    must(await w.jordan.from("occasions").update({ default_assignee_id: w.caseyId }).eq("id", christmas).select("id"));
+    let rows = must(await admin.from("tasks").select("assignee_id, visibility").eq("occasion_id", christmas));
+    expect(rows.every((t) => t.assignee_id === w.caseyId)).toBe(true);
+
+    must(await w.jordan.from("occasions").update({ visibility: "private" }).eq("id", christmas).select("id"));
+    rows = must(await admin.from("tasks").select("assignee_id, visibility").eq("occasion_id", christmas));
+    expect(rows.every((t) => t.visibility === "private" && t.assignee_id === w.jordanId)).toBe(true);
+    expect(must(await w.casey.from("tasks").select("id").eq("occasion_id", christmas))).toEqual([]);
+  });
+
   it("occasions for a private person are private", async () => {
     const w = await world();
     const { occasionId } = await planDate(w.jordan, {
@@ -721,6 +737,27 @@ describe("privacy", () => {
       assignee_id: stranger.members[0].userId,
     });
     expect(outsider.error).not.toBeNull();
+  });
+
+  it("task notes: both can add them on a shared task, only the owner sees a private one's", async () => {
+    const w = await world();
+    const { occasionId } = await planDate(w.jordan, { month: 3, day: 14 });
+    await generate(w, "2027-01-01");
+    const shared = must(
+      await w.jordan.from("tasks").select("id").eq("occasion_id", occasionId).eq("title", "Buy gift").single(),
+    ).id;
+    must(await w.casey.from("tasks").update({ notes: "The garden shop closes at 5" }).eq("id", shared).select("id"));
+    const seen = must(await w.jordan.from("tasks").select("notes, edited").eq("id", shared).single());
+    expect(seen).toEqual({ notes: "The garden shop closes at 5", edited: false }); // still follows the date
+
+    const priv = must(
+      await w.jordan
+        .from("tasks")
+        .insert({ title: "Book table", notes: "Ask for the window seat", due_date: "2027-01-10" })
+        .select("id")
+        .single(),
+    ).id;
+    expect(must(await w.casey.from("tasks").select("notes").eq("id", priv))).toEqual([]);
   });
 
   it("only the owner changes a task's visibility; finishing one records when", async () => {

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Loading, Page } from "@/components/loading";
 import { PageTitle, VisibilityBadge } from "@/components/ui";
 import { DATE_KINDS, formatMonthDay } from "@/lib/dates";
+import { plansForDates } from "@/lib/occasions";
 import { getHousehold, getPerson } from "@/lib/people";
 
 export default function PersonPage({ params }: PageProps<"/people/[id]">) {
@@ -44,6 +45,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 async function Person({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [{ contact, dates, notes, gifts }, household] = await Promise.all([getPerson(id), getHousehold()]);
+  const plans = await plansForDates(dates.map((d) => d.id));
   const partnerName = household.partner?.name ?? "your partner";
   const byWhom = (ownerId: string) => (ownerId === household.meId ? "You" : partnerName);
   const isMine = (ownerId: string) => ownerId === household.meId;
@@ -95,14 +97,28 @@ async function Person({ params }: { params: Promise<{ id: string }> }) {
         ) : (
           <ul className="flex flex-col gap-2">
             {dates.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-3">
-                <span>
-                  <span className="font-medium">{d.label ?? DATE_KINDS[d.kind]}</span>
-                  <span className="text-zinc-600 dark:text-zinc-400"> · {formatMonthDay(d.month, d.day, d.year)}</span>
-                </span>
-                <Link href={`/dates/${d.id}/edit`} className="-m-2 inline-block p-3 text-sm underline">
-                  Edit
-                </Link>
+              <li key={d.id} className="flex flex-col gap-1 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+                <div className="flex items-center justify-between gap-3">
+                  <span>
+                    <span className="font-medium">{d.label ?? DATE_KINDS[d.kind]}</span>
+                    <span className="text-zinc-600 dark:text-zinc-400"> · {formatMonthDay(d.month, d.day, d.year)}</span>
+                  </span>
+                  <Link href={`/dates/${d.id}/edit`} className="-m-2 inline-block p-3 text-sm underline">
+                    Edit
+                  </Link>
+                </div>
+                {plans.has(d.id) ? (
+                  <Link href={`/occasions/${plans.get(d.id)}`} className="self-start py-2 text-sm underline">
+                    Planned · see steps
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/occasions/new?date=${d.id}`}
+                    className="self-start rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium dark:border-zinc-700"
+                  >
+                    Plan for this
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

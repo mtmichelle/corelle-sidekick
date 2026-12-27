@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { DATE_KINDS, MONTHS } from "@/lib/dates";
 import type { FormState } from "@/lib/form";
 import { FormActions } from "../form-actions";
@@ -12,6 +12,7 @@ type DateValues = {
   month: number;
   day: number;
   year: number | null;
+  leap_day_rule?: "feb28" | "mar1";
 };
 
 export function DateForm({
@@ -26,6 +27,9 @@ export function DateForm({
   cancelHref: string;
 }) {
   const [state, formAction] = useActionState(action, null);
+  const [month, setMonth] = useState(String(date?.month ?? ""));
+  const [day, setDay] = useState(String(date?.day ?? ""));
+  const isLeapDay = month === "2" && day === "29";
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -43,7 +47,7 @@ export function DateForm({
       </Field>
       <div className="grid grid-cols-[2fr_1fr] gap-3">
         <Field label="Month">
-          <select name="month" required defaultValue={date?.month ?? ""} className={inputClass}>
+          <select name="month" required value={month} onChange={(e) => setMonth(e.target.value)} className={inputClass}>
             <option value="" disabled>
               Choose…
             </option>
@@ -62,11 +66,22 @@ export function DateForm({
             min={1}
             max={31}
             required
-            defaultValue={date?.day ?? ""}
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
             className={inputClass}
           />
         </Field>
       </div>
+      {isLeapDay ? (
+        <Field label="In years without February 29">
+          <select name="leap_day_rule" defaultValue={date?.leap_day_rule ?? "feb28"} className={inputClass}>
+            <option value="feb28">Celebrate on February 28</option>
+            <option value="mar1">Celebrate on March 1</option>
+          </select>
+        </Field>
+      ) : (
+        <input type="hidden" name="leap_day_rule" value="feb28" />
+      )}
       <Field label="Year (optional)" hint="Leave empty if you don't know it">
         <input
           name="year"
