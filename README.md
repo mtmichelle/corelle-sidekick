@@ -35,11 +35,19 @@ You do not need to install the Supabase CLI separately. It comes with the projec
    npm run --silent db:env > .env.local
    ```
 
-   This writes the two settings listed in `.env.example`, using the names the app expects. It overwrites any existing `.env.local`. To do it by hand instead, copy `.env.example` to `.env.local` and fill in `API_URL` and `PUBLISHABLE_KEY` from `npm run db:status`.
+   This writes the three settings listed in `.env.example`, using the names the app expects. It overwrites any existing `.env.local`. To do it by hand instead, copy `.env.example` to `.env.local` and fill in `API_URL`, `PUBLISHABLE_KEY` and `SECRET_KEY` from `npm run db:status`.
 
    These local values are the same on every Supabase install and are not real secrets, but `.env.local` is never committed.
 
-4. Check that everything works:
+4. Add the invented test household, so you can sign in locally:
+
+   ```sh
+   npm run db:seed
+   ```
+
+   It creates Alex (`alex@example.test`) and Sam (`sam@example.test`), both with the password `local-dev-password`. These exist only in your local database.
+
+5. Check that everything works:
 
    ```sh
    npm run lint
@@ -47,15 +55,15 @@ You do not need to install the Supabase CLI separately. It comes with the projec
    npm test
    ```
 
-   All three should finish without errors. The tests include one that talks to the local database, so it must be running.
+   All three should finish without errors. Most tests talk to the local database, so it must be running.
 
-5. Start the app:
+6. Start the app:
 
    ```sh
    npm run dev
    ```
 
-   Open <http://localhost:3000>. You should see "Sidekick". If port 3000 is taken, Next.js picks another port and prints it.
+   Open <http://localhost:3000> and sign in as Alex or Sam. If port 3000 is taken, Next.js picks another port and prints it.
 
 ## Everyday commands
 
@@ -64,11 +72,12 @@ You do not need to install the Supabase CLI separately. It comes with the projec
 | `npm run dev` | Run the app locally with live reload |
 | `npm run lint` | Check code style and common mistakes (ESLint) |
 | `npm run typecheck` | Check TypeScript types |
-| `npm test` | Run all tests once (Vitest) |
+| `npm test` | Run all tests once: Vitest, then the database tests in `supabase/tests/` |
 | `npm run test:watch` | Re-run tests as files change |
 | `npm run db:start` | Start the local database (Docker must be running) |
 | `npm run db:stop` | Stop the local database. Data is kept. |
-| `npm run db:reset` | Wipe the local database, re-apply migrations and load `supabase/seed.sql` |
+| `npm run db:reset` | Wipe the local database, re-apply migrations, then add the test household |
+| `npm run db:seed` | Add the invented test household (local only; does nothing if one exists) |
 | `npm run db:status` | Show local addresses and keys |
 | `npm run --silent db:env` | Print the app's Supabase settings, ready for `.env.local` |
 | `npm run build` | Make a production build |
@@ -79,9 +88,12 @@ Local Supabase Studio (a web view of the database) is at <http://127.0.0.1:54323
 
 ```
 app/              Pages and layouts (Next.js App Router)
-lib/supabase/     Helpers that create Supabase clients for the browser and the server
-supabase/         Local database config, migrations (added from M1) and seed data
-tests/            Tests that need the local database
+lib/              Server-side helpers (lib/auth.ts reads the signed-in user)
+lib/supabase/     Helpers that create Supabase clients for the browser, server and proxy
+proxy.ts          Runs before each request: refreshes the session, sends signed-out visitors to /login
+scripts/          Setup scripts that use the secret key (never imported by the app)
+supabase/         Database config, migrations, and database tests (supabase/tests/)
+tests/            Tests that sign in as invented people and check what each can see
 ```
 
 Unit tests sit next to the code they test, named `*.test.ts`.
@@ -93,8 +105,43 @@ Unit tests sit next to the code they test, named `*.test.ts`.
 - **"Missing Supabase settings"**: `.env.local` is missing or a value is empty. Run step 3 again.
 - **Ports 54321–54324 already in use**: another Supabase project is running. Stop it with `npx supabase stop --project-id <its-id>`, or stop all with `npx supabase stop --all`.
 
+## Accounts
+
+There is no public signup. The two real accounts and the household are created once, by `scripts/setup-household.ts`, which uses the secret key. Passwords must be at least 12 characters. Change yours at `/account/password`; it asks for your current one. To reset a forgotten password, use the Supabase dashboard (Authentication → Users).
+
+## Deploying
+
+The app runs on Vercel and uses a hosted Supabase project. Done once:
+
+1. **Create the Supabase project** in the [Supabase dashboard](https://supabase.com/dashboard): region US West, free plan. Save the database password in your password manager.
+2. **Match the local auth settings** in the dashboard, under Authentication:
+   - Turn off "Allow new users to sign up".
+   - Set the minimum password length to 12.
+   - Turn on "Require current password when updating".
+3. **Link and push the database changes** from this folder:
+
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
+   npx supabase db push
+   ```
+
+4. **Create the real accounts.** Make `.env.hosted.local` (never committed) with the hosted `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the dashboard (Project Settings → API Keys), then run:
+
+   ```sh
+   npm run setup:household
+   ```
+
+   It asks for the household name and each person's name and email, then prints a temporary password for each person, once. Delete `.env.hosted.local` afterwards.
+5. **Create the Vercel project** from the GitHub repository. Under Environment Variables, add only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the hosted values). Never add the secret key.
+6. **Tell Supabase the app's address**: Authentication → URL Configuration → Site URL = the `vercel.app` address.
+7. **Sign in** on each phone, then change the temporary password at `/account/password`.
+
+After that, every push to `main` deploys automatically. New migrations go to the hosted database with `npx supabase db push`, only with both partners' agreement.
+
 ## Rules worth knowing
 
 - Use invented people in seed data, tests and screenshots.
 - Change the database only through migration files in `supabase/migrations/`.
-- Never commit `.env.local` or any key.
+- Never commit `.env.local`, `.env.hosted.local` or any key.
+- Every new table turns on RLS in the same migration; `npm test` fails if one doesn't.
