@@ -31,6 +31,10 @@ Node 24 (`.nvmrc`), npm. Docker must be running for the database. Full setup in 
 - Test: `npm test` (Vitest, then pgTAP tests in `supabase/tests/`; needs the local database running)
 - Create the real household on hosted Supabase (one time, needs approval): `npm run setup:household`
 
+Task generation lives in the database (`private.generate`). The app calls `generate_tasks()` after saving occasions or dates and when Home opens; it's safe to repeat. Tests fix "today" with `generate_tasks_as_of` (secret key only).
+
+Gotchas: a SELECT policy that looks its own table up by id can't see a row being inserted, so `insert().select()` fails; write such policies against the row's columns. Multi-row `insert()` with different keys per row sends nulls instead of defaults unless you pass `{ defaultToNull: false }`.
+
 Cache Components is on. Never cache per-user data on the server (`"use cache"`); read the session behind `<Suspense>`.
 
 The installed Next.js ships its own docs in `node_modules/next/dist/docs/`. Prefer them over memory, since APIs change between versions.
