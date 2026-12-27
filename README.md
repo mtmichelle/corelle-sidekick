@@ -115,9 +115,9 @@ The app runs on Vercel and uses a hosted Supabase project. Done once:
 
 1. **Create the Supabase project** in the [Supabase dashboard](https://supabase.com/dashboard): region US West, free plan. Save the database password in your password manager.
 2. **Match the local auth settings** in the dashboard, under Authentication:
-   - Turn off "Allow new users to sign up".
-   - Set the minimum password length to 12.
-   - Turn on "Require current password when updating".
+   - Turn off new user signups.
+   - Under **Sign In / Providers → Email**: set "Minimum password length" to 12, turn on "Require current password when updating", and leave "Secure password change" off.
+   - When creating the project, untick "Grant API access to new tables automatically" and tick "Enable RLS on new tables automatically". (Local matches this via `auto_expose_new_tables: false`.)
 3. **Link and push the database changes** from this folder:
 
    ```sh

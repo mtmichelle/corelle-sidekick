@@ -93,6 +93,9 @@ grant execute on function private.my_household_id() to authenticated;
 -- them so the database refuses anything the app doesn't need, on top of RLS.
 revoke all on public.households, public.household_members, public.profiles from anon, authenticated;
 
+-- The secret key (service_role) is used only by the setup script and tests.
+grant select, insert, update, delete on public.households, public.household_members, public.profiles to service_role;
+
 grant select on public.households, public.household_members, public.profiles to authenticated;
 -- Only these profile columns can be changed, and only by their owner (policy below).
 grant update (display_name, timezone) on public.profiles to authenticated;
