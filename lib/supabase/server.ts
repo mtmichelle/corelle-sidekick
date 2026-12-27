@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import type { Database } from "../database.types";
 import { getSupabaseEnv } from "./env";
 
 // Supabase client for code that runs on the server (server components,
@@ -13,7 +14,7 @@ export async function createClient() {
   // request-time work so it never runs during prerendering.
   await io();
 
-  return createServerClient(url, publishableKey, {
+  return createServerClient<Database>(url, publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

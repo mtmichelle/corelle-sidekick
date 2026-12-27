@@ -83,7 +83,7 @@ describe("strangers and signed-out visitors see nothing of ours", () => {
 
   it("a signed-out visitor can read none of the tables", async () => {
     const anon = anonClient();
-    for (const table of ["households", "household_members", "profiles"]) {
+    for (const table of ["households", "household_members", "profiles"] as const) {
       const { data } = await anon.from(table).select("*");
       expect(data ?? [], table).toEqual([]);
     }

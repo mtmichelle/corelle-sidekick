@@ -24,6 +24,7 @@ Node 24 (`.nvmrc`), npm. Docker must be running for the database. Full setup in 
 - Reset local database (re-applies migrations, then adds the invented test household): `npm run db:reset`
 - Add the test household only: `npm run db:seed` (Alex and Sam, `@example.test`, password `local-dev-password`)
 - Write `.env.local` from the running database: `npm run --silent db:env > .env.local`
+- Regenerate database types after a migration: `npm run db:types` (writes `lib/database.types.ts`)
 - Run locally: `npm run dev` (http://localhost:3000)
 - Lint: `npm run lint`
 - Type check: `npm run typecheck` (runs `next typegen` first so route types exist on a fresh clone)

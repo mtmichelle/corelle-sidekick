@@ -1,0 +1,85 @@
+"use client";
+
+import { useActionState } from "react";
+import { DATE_KINDS, MONTHS } from "@/lib/dates";
+import type { FormState } from "@/lib/form";
+import { FormActions } from "../form-actions";
+import { Field, FormError, inputClass } from "../ui";
+
+type DateValues = {
+  kind: keyof typeof DATE_KINDS;
+  label: string | null;
+  month: number;
+  day: number;
+  year: number | null;
+};
+
+export function DateForm({
+  action,
+  date,
+  submitLabel,
+  cancelHref,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  date?: DateValues;
+  submitLabel: string;
+  cancelHref: string;
+}) {
+  const [state, formAction] = useActionState(action, null);
+
+  return (
+    <form action={formAction} className="flex flex-col gap-4">
+      <Field label="Kind">
+        <select name="kind" defaultValue={date?.kind ?? "birthday"} className={inputClass}>
+          {Object.entries(DATE_KINDS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Label (optional)" hint="For example: Wedding anniversary, Name day">
+        <input name="label" maxLength={80} defaultValue={date?.label ?? ""} className={inputClass} />
+      </Field>
+      <div className="grid grid-cols-[2fr_1fr] gap-3">
+        <Field label="Month">
+          <select name="month" required defaultValue={date?.month ?? ""} className={inputClass}>
+            <option value="" disabled>
+              Choose…
+            </option>
+            {MONTHS.map((name, i) => (
+              <option key={name} value={i + 1}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Day">
+          <input
+            name="day"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={31}
+            required
+            defaultValue={date?.day ?? ""}
+            className={inputClass}
+          />
+        </Field>
+      </div>
+      <Field label="Year (optional)" hint="Leave empty if you don't know it">
+        <input
+          name="year"
+          type="number"
+          inputMode="numeric"
+          min={1900}
+          max={2100}
+          defaultValue={date?.year ?? ""}
+          className={inputClass}
+        />
+      </Field>
+      <FormError message={state?.error} />
+      <FormActions submitLabel={submitLabel} cancelHref={cancelHref} />
+    </form>
+  );
+}

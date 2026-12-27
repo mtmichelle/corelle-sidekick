@@ -45,7 +45,7 @@ You do not need to install the Supabase CLI separately. It comes with the projec
    npm run db:seed
    ```
 
-   It creates Alex (`alex@example.test`) and Sam (`sam@example.test`), both with the password `local-dev-password`. These exist only in your local database.
+   It creates Alex (`alex@example.test`) and Sam (`sam@example.test`), both with the password `local-dev-password`, plus a few invented people with dates, notes and gift ideas (some shared, some private). These exist only in your local database. Sign in as each to see how visibility works.
 
 5. Check that everything works:
 
@@ -80,6 +80,7 @@ You do not need to install the Supabase CLI separately. It comes with the projec
 | `npm run db:seed` | Add the invented test household (local only; does nothing if one exists) |
 | `npm run db:status` | Show local addresses and keys |
 | `npm run --silent db:env` | Print the app's Supabase settings, ready for `.env.local` |
+| `npm run db:types` | Regenerate `lib/database.types.ts` from the local database (after any migration) |
 | `npm run build` | Make a production build |
 
 Local Supabase Studio (a web view of the database) is at <http://127.0.0.1:54323> while the database is running.
@@ -88,7 +89,9 @@ Local Supabase Studio (a web view of the database) is at <http://127.0.0.1:54323
 
 ```
 app/              Pages and layouts (Next.js App Router)
-lib/              Server-side helpers (lib/auth.ts reads the signed-in user)
+components/       Shared UI: forms, bottom bar, quick add
+lib/              Helpers: auth.ts (signed-in user), people.ts (People reads), dates.ts, form.ts
+lib/database.types.ts  Generated from the database by `npm run db:types`; don't edit by hand
 lib/supabase/     Helpers that create Supabase clients for the browser, server and proxy
 proxy.ts          Runs before each request: refreshes the session, sends signed-out visitors to /login
 scripts/          Setup scripts that use the secret key (never imported by the app)

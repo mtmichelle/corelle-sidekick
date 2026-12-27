@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../../lib/database.types.ts";
 
 // Supabase client with the SECRET key. It bypasses RLS completely.
 // Only for scripts and tests run from a developer's Mac, never for app code.
@@ -12,7 +13,7 @@ export function createAdminClient() {
     );
   }
 
-  return createClient(url, secretKey, {
+  return createClient<Database>(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

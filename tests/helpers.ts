@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../lib/database.types";
 import { getSupabaseEnv } from "../lib/supabase/env";
 import { createAdminClient } from "../scripts/lib/admin-client.ts";
 import {
@@ -14,7 +15,7 @@ export const admin = createAdminClient();
 // A client with only the publishable key, like a browser that isn't signed in.
 export function anonClient() {
   const { url, publishableKey } = getSupabaseEnv();
-  return createClient(url, publishableKey, {
+  return createClient<Database>(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

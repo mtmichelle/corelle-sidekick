@@ -73,7 +73,8 @@ export async function createHousehold(
     if (householdError) {
       throw new Error(`Could not create household: ${householdError.message}`);
     }
-    householdId = household.id as string;
+    const newHouseholdId = household.id;
+    householdId = newHouseholdId;
 
     const { error: profileError } = await admin.from("profiles").insert(
       created.map((m) => ({ id: m.userId, display_name: m.displayName })),
@@ -83,13 +84,13 @@ export async function createHousehold(
     }
 
     const { error: memberError } = await admin.from("household_members").insert(
-      created.map((m) => ({ household_id: householdId, user_id: m.userId })),
+      created.map((m) => ({ household_id: newHouseholdId, user_id: m.userId })),
     );
     if (memberError) {
       throw new Error(`Could not add members: ${memberError.message}`);
     }
 
-    return { householdId, members: created };
+    return { householdId: newHouseholdId, members: created };
   } catch (err) {
     await deleteHousehold(admin, {
       householdId,
